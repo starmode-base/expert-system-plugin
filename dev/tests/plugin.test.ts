@@ -10,39 +10,79 @@ const json = (path: string): unknown => JSON.parse(read(path));
 const endpoint = "https://expert-system.starmode.dev/api/mcp";
 const identity = z.object({
   name: z.literal("expert-system"),
-  version: z.literal("2.0.0"),
+  version: z.literal("2.1.0"),
   description: z.string().min(1),
   author: z.object({
-    name: z.literal("STARMODE"),
+    name: z.literal("Scout Smith LLC"),
     url: z.literal("https://www.starmode.dev/"),
   }),
   homepage: z.url(),
   repository: z.literal(
     "https://github.com/starmode-base/expert-system-plugin",
   ),
+  license: z.literal("MIT"),
   keywords: z.array(z.string()),
 });
 const presentation = z.object({
-  displayName: z.string().min(1),
-  shortDescription: z.string().min(1),
+  displayName: z.string().min(1).max(30),
+  // OpenAI rejects longer names and short descriptions at submission.
+  shortDescription: z.string().min(1).max(30),
   longDescription: z.string().min(1),
-  developerName: z.literal("STARMODE"),
+  developerName: z.literal("Scout Smith LLC"),
   category: z.string().min(1),
   capabilities: z.array(z.literal("Read")),
   websiteURL: z.url(),
+  supportURL: z.literal(
+    "https://github.com/starmode-base/expert-system-plugin/issues",
+  ),
   privacyPolicyURL: z.literal(
     "https://expert-system.starmode.dev/privacy.html",
   ),
   termsOfServiceURL: z.literal("https://expert-system.starmode.dev/terms.html"),
   defaultPrompt: z.array(z.string().max(128)).max(3),
+  composerIcon: z.literal("./assets/icon.png"),
+  logo: z.literal("./assets/icon.png"),
 });
+const text = z.string().min(1);
+const review = z
+  .object({
+    test_cases: z
+      .object({
+        positive: z
+          .array(
+            z
+              .object({
+                description: text,
+                prompt: text,
+                tools_triggered: text,
+                expected_behavior: text,
+              })
+              .strict(),
+          )
+          .length(5),
+        negative: z
+          .array(z.object({ description: text, prompt: text }).strict())
+          .length(3),
+      })
+      .strict(),
+    commerce: z.literal(false),
+  })
+  .strict();
 const portable = identity
   .extend({
     $schema: z.literal(
       "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
     ),
     extensions: z
-      .object({ "com.openai": z.object({ interface: presentation }).strict() })
+      .object({
+        "com.openai": z
+          .object({
+            interface: presentation,
+            review,
+            publication: z.object({ release_notes: text }).strict(),
+          })
+          .strict(),
+      })
       .strict(),
   })
   .strict();
@@ -73,7 +113,11 @@ describe("distributed plugin contract", () => {
     const canonical = portable.parse(json("plugin.json"));
     const codex = compatibility.parse(json(".codex-plugin/plugin.json"));
     const claude = identity
-      .extend({ skills: z.literal("./skills/") })
+      .extend({
+        skills: z.literal("./skills/"),
+        displayName: z.literal("Expert System"),
+        privacyPolicyUrl: presentation.shape.privacyPolicyURL,
+      })
       .strict()
       .parse(json(".claude-plugin/plugin.json"));
     expect(identity.parse(codex)).toEqual(identity.parse(canonical));
@@ -81,6 +125,28 @@ describe("distributed plugin contract", () => {
     expect(codex.interface).toEqual(
       canonical.extensions["com.openai"].interface,
     );
+  });
+
+  it("lists only real tools in the store review cases", () => {
+    const { review } = portable.parse(json("plugin.json")).extensions[
+      "com.openai"
+    ];
+    for (const testCase of review.test_cases.positive)
+      for (const tool of testCase.tools_triggered.split(", "))
+        expect(tools).toContain(tool);
+  });
+
+  it("ships the license and a square store icon", () => {
+    expect(read("LICENSE")).toContain("MIT License");
+    const icon = readFileSync(resolve(root, "assets/icon.png"));
+    expect(icon.subarray(1, 4).toString()).toBe("PNG");
+    const [width, height] = [icon.readUInt32BE(16), icon.readUInt32BE(20)];
+    expect(width).toBe(height);
+    expect(width).toBeGreaterThanOrEqual(512);
+    expect(width).toBeLessThanOrEqual(2048);
+    expect(
+      icon.equals(readFileSync(resolve(root, ".claude-plugin/icon.png"))),
+    ).toBe(true);
   });
 
   it("declares only the OAuth remote endpoint with no embedded credentials", () => {

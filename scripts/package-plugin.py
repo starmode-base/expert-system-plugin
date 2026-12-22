@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = [
     "plugin.json", "mcp.json", ".mcp.json", ".claude-plugin/plugin.json",
     ".claude-plugin/marketplace.json", ".codex-plugin/plugin.json",
-    ".agents/plugins/marketplace.json", "README.md",
+    ".agents/plugins/marketplace.json", "README.md", "LICENSE", "assets/icon.png", ".claude-plugin/icon.png",
     "documents/plugin-release.md",
 ]
 for skill in ("research", "macro", "financials"):
