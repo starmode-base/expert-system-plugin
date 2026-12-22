@@ -1,6 +1,6 @@
 # Expert System
 
-Research intelligence, FRED macroeconomic observations, and normalized SEC company financials for Claude Code and Codex. Version **2.0.0** uses OAuth and one shared set of skills.
+Research intelligence, FRED macroeconomic observations, and normalized SEC company financials for Claude Code and Codex. Version **2.1.0** uses OAuth and one shared set of skills.
 
 Service: [expert-system.starmode.dev](https://expert-system.starmode.dev) · [Support](https://github.com/starmode-base/expert-system-plugin/issues) · [Privacy](https://expert-system.starmode.dev/privacy.html) · [Terms](https://expert-system.starmode.dev/terms.html)
 
@@ -14,9 +14,13 @@ Service: [expert-system.starmode.dev](https://expert-system.starmode.dev) · [Su
 
 Results preserve source links, observation dates, units, and fiscal-period semantics. These capabilities do not provide live stock prices, forecasts, or trading. There are 11 data tools; the server also offers a free `get_profile` identity utility. Data calls share the account's REST quota, including valid calls that return empty or partial results.
 
+## What it runs and sends
+
+The plugin contains only skill instructions and one connection to the hosted Expert System server. It runs no local code. When a tool is used, your client sends that tool's inputs, such as a search query, ticker, or series ID, and your sign-in token to `expert-system.starmode.dev`. See the [privacy policy](https://expert-system.starmode.dev/privacy.html) for how the service handles them.
+
 ## Claude Code installation
 
-Once v2 is available on the repository's default branch, run:
+Run:
 
 ```text
 /plugin marketplace add starmode-base/expert-system-plugin
@@ -46,7 +50,7 @@ To update, refresh the marketplace with `codex plugin marketplace upgrade expert
 
 The shared MCP endpoint is `https://expert-system.starmode.dev/api/mcp`. Sign in through the client's connection controls; credentials belong to the client, never plugin files or prompts. The server requests `expert-system:read`. Cancelling sign-in leaves the connection unavailable; retry when ready. An expired or revoked session may require reconnecting. For access denied, verify your account and authorization rather than repeatedly retrying tools.
 
-In Claude Code use `/mcp`; in Codex inspect `/mcp` and the plugin's connection settings. If tools are missing, confirm installation, enable the plugin, reconnect, and start a fresh task. Remove duplicate manually configured Expert System connections if they cause duplicate tools. A quota error requires waiting for renewal or managing your plan, not reinstalling. Report client version and redacted error details through Support; never post tokens or personal data.
+In Claude Code use `/mcp`; in Codex inspect `/mcp` and the plugin's connection settings. If tools are missing, confirm installation, enable the plugin, reconnect, and start a fresh task. Remove duplicate manually configured Expert System connections if they cause duplicate tools. A quota error means the monthly request limit was reached; it resets at the start of the next calendar month (UTC), and reinstalling does not help. Report client version and redacted error details through Support; never post tokens or personal data.
 
 For a v1 upgrade, uninstall the old plugin, remove its saved plugin API-key configuration, then install v2 and sign in. Existing REST `/api/v1` integrations continue to use their API keys; revoke an old key only if it is no longer used elsewhere.
 
@@ -57,7 +61,7 @@ The root `plugin.json` and `mcp.json` follow the [portable Agent Plugins format]
 ```sh
 claude plugin validate .claude-plugin/plugin.json
 claude plugin validate .
-python3 scripts/package-plugin.py /tmp/expert-system-2.0.0.zip
+python3 scripts/package-plugin.py /tmp/expert-system-2.1.0.zip
 cd dev
 bun install --frozen-lockfile
 bun run plugin:check
@@ -66,7 +70,7 @@ bun run typecheck && bun run lint && bun run format
 
 Tests and tooling live in `dev/` because the repository root is the installed plugin: Claude Code installs the dependencies of a root `package.json` with a lockfile on every user's machine.
 
-The archive includes only the plugin manifests, README, release checklist, and skills. It excludes application code, environment files, local config, and dependencies. Installation from GitHub still checks out the repository; never commit credentials. Release, clean-profile validation, routing scenarios, monitoring, and rollback are documented in [the release checklist](documents/plugin-release.md).
+The archive includes only the plugin manifests, README, license, icons, release checklist, and skills. It excludes application code, environment files, local config, and dependencies. Installation from GitHub still checks out the repository; never commit credentials. Release, clean-profile validation, routing scenarios, monitoring, and rollback are documented in [the release checklist](documents/plugin-release.md).
 
 The plugin checks run without a server checkout. Before release, additionally verify
 the 11-tool contract, hosted marketplace copy, and policy files against the server:
@@ -75,3 +79,7 @@ the 11-tool contract, hosted marketplace copy, and policy files against the serv
 cd dev
 EXPERT_SYSTEM_SERVER_ROOT=/absolute/path/to/expert-system bun run plugin:check
 ```
+
+## License
+
+The plugin is available under the [MIT license](LICENSE), © Scout Smith LLC. The license covers this repository only. The hosted service and the content it returns are governed by the [terms](https://expert-system.starmode.dev/terms.html).

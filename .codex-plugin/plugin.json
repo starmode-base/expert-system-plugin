@@ -1,23 +1,25 @@
 {
   "name": "expert-system",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Curated research, FRED macroeconomic data, and SEC company financials with source provenance.",
   "author": {
-    "name": "STARMODE",
+    "name": "Scout Smith LLC",
     "url": "https://www.starmode.dev/"
   },
   "homepage": "https://expert-system.starmode.dev",
   "repository": "https://github.com/starmode-base/expert-system-plugin",
+  "license": "MIT",
   "keywords": ["research", "macroeconomics", "financials", "fred", "sec"],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Expert System",
-    "shortDescription": "Research, macro data, and company financials",
+    "shortDescription": "Research, macro and financials",
     "longDescription": "Curated research, FRED macroeconomic data, and SEC company financials with source provenance.",
-    "developerName": "STARMODE",
+    "developerName": "Scout Smith LLC",
     "category": "Productivity",
     "websiteURL": "https://expert-system.starmode.dev",
+    "supportURL": "https://github.com/starmode-base/expert-system-plugin/issues",
     "defaultPrompt": [
       "Find recent research about AI infrastructure.",
       "Show the latest US inflation observations.",
@@ -25,6 +27,8 @@
     ],
     "capabilities": ["Read"],
     "privacyPolicyURL": "https://expert-system.starmode.dev/privacy.html",
-    "termsOfServiceURL": "https://expert-system.starmode.dev/terms.html"
+    "termsOfServiceURL": "https://expert-system.starmode.dev/terms.html",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   }
 }

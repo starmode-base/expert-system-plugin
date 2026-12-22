@@ -1,13 +1,24 @@
-# Expert System plugin 2.0.0 release
+# Expert System plugin 2.1.0 release
 
 ## Contract and implementation status
 
 - Plugin and MCP server name: `expert-system`.
 - Production endpoint: `https://expert-system.starmode.dev/api/mcp`.
-- Release target: `2.0.0`. Root portable manifests plus Claude and Codex overlays share the three skills.
+- Release target: `2.1.0`. It adds the license, icons, publisher, and store listing and review data; the skills and tools are unchanged from 2.0.0. Root portable manifests plus Claude and Codex overlays share the three skills.
 - OAuth server gate: production discovery, unauthenticated challenge, and authenticated Codex MCP calls have been verified. Claude's first-login flow still needs an account sign-in to complete.
 - Supported data surface: `search_takeaways`, `get_recent_takeaways`, `get_takeaways`, `get_documents`, `get_document_content`, `list_macro_series`, `get_macro_observations`, `list_financial_metrics`, `list_company_financial_metrics`, `get_company_financial_metric`, `get_company_financials`. `get_profile` is an additional free account utility.
 - The existing plugin repository is the canonical package source. Claude uses `.claude-plugin/marketplace.json`; Codex uses `.agents/plugins/marketplace.json`. The server repository retains `public/marketplace.json` as a hosted Claude compatibility copy. Website and policy pages remain in the server repository.
+
+## Before uploading to OpenAI
+
+Two required values are deliberately absent until they are known:
+
+- `mcp.json`: the server's `extensions["com.openai"].auth` block. The sign-in test decides whether `client.mode` is `cimd` or `dcr`.
+- `plugin.json`: `review.demo_recording_url`, a link reviewers can open.
+
+Reviewer credentials go in the OpenAI dashboard, never in this repository or the archive.
+
+Claude reads the listing icon from `.claude-plugin/icon.png` only when the plugin is first saved in its portal. Finalize the icon before then.
 
 ## Validation history and migration checks
 
@@ -58,9 +69,9 @@ In the separate server repository, the existing tests cover successful, empty, i
 
 ## Publish and monitor
 
-Build the plugin-only archive with `python3 scripts/package-plugin.py /tmp/expert-system-2.0.0.zip`. Inspect its contents; never upload a working-directory archive. The package allowlist excludes secrets, application source, dependencies, and client profiles.
+Build the plugin-only archive with `python3 scripts/package-plugin.py /tmp/expert-system-2.1.0.zip`. Inspect its contents; never upload a working-directory archive. The package allowlist excludes secrets, application source, dependencies, and client profiles.
 
-After candidate validation, publish a GitHub prerelease tagged `v2.0.0-rc.1` with the archive and a record of the tested commit. Run at least one day of representative usage in both clients, including reconnect and partial-result handling. Resolve regressions before creating stable tag `v2.0.0`; publish the stable archive and release notes, then submit to Claude's marketplace and the OpenAI universal plugin directory. No release or directory submission has been performed by this implementation.
+After candidate validation, publish a GitHub prerelease tagged `v2.1.0-rc.1` with the archive and a record of the tested commit. Run at least one day of representative usage in both clients, including reconnect and partial-result handling. Resolve regressions before creating stable tag `v2.1.0`; publish the stable archive and release notes, then submit to Claude's marketplace and the OpenAI universal plugin directory. No release or directory submission has been performed by this implementation.
 
 During the soak and after release, record MCP connection/auth failures, tool errors and latency, quota problems, skill-routing misses, and citation/period regressions. Use redacted client reports and existing service logs; never record bearer tokens or raw private prompts in the release log. Compare against the validated candidate before escalating.
 

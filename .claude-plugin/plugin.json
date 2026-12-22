@@ -1,13 +1,16 @@
 {
   "name": "expert-system",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Curated research, FRED macroeconomic data, and SEC company financials with source provenance.",
   "author": {
-    "name": "STARMODE",
+    "name": "Scout Smith LLC",
     "url": "https://www.starmode.dev/"
   },
   "homepage": "https://expert-system.starmode.dev",
   "repository": "https://github.com/starmode-base/expert-system-plugin",
+  "license": "MIT",
   "keywords": ["research", "macroeconomics", "financials", "fred", "sec"],
-  "skills": "./skills/"
+  "skills": "./skills/",
+  "displayName": "Expert System",
+  "privacyPolicyUrl": "https://expert-system.starmode.dev/privacy.html"
 }

@@ -1,24 +1,26 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "expert-system",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Curated research, FRED macroeconomic data, and SEC company financials with source provenance.",
   "author": {
-    "name": "STARMODE",
+    "name": "Scout Smith LLC",
     "url": "https://www.starmode.dev/"
   },
   "homepage": "https://expert-system.starmode.dev",
   "repository": "https://github.com/starmode-base/expert-system-plugin",
+  "license": "MIT",
   "keywords": ["research", "macroeconomics", "financials", "fred", "sec"],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Expert System",
-        "shortDescription": "Research, macro data, and company financials",
+        "shortDescription": "Research, macro and financials",
         "longDescription": "Curated research, FRED macroeconomic data, and SEC company financials with source provenance.",
-        "developerName": "STARMODE",
+        "developerName": "Scout Smith LLC",
         "category": "Productivity",
         "websiteURL": "https://expert-system.starmode.dev",
+        "supportURL": "https://github.com/starmode-base/expert-system-plugin/issues",
         "defaultPrompt": [
           "Find recent research about AI infrastructure.",
           "Show the latest US inflation observations.",
@@ -26,7 +28,63 @@
         ],
         "capabilities": ["Read"],
         "privacyPolicyURL": "https://expert-system.starmode.dev/privacy.html",
-        "termsOfServiceURL": "https://expert-system.starmode.dev/terms.html"
+        "termsOfServiceURL": "https://expert-system.starmode.dev/terms.html",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Research a topic",
+              "prompt": "Find recent research about AI infrastructure.",
+              "tools_triggered": "search_takeaways, get_takeaways",
+              "expected_behavior": "Searches previews, retrieves the selected takeaways in full, and summarizes them with source titles, publication dates and links."
+            },
+            {
+              "description": "Get a research briefing",
+              "prompt": "Give me a recent research briefing.",
+              "tools_triggered": "get_recent_takeaways, get_takeaways",
+              "expected_behavior": "Summarizes the latest takeaways, ordered by publication date, with a link to each source."
+            },
+            {
+              "description": "Retrieve a macroeconomic series",
+              "prompt": "Show the 12 latest monthly US unemployment rate observations.",
+              "tools_triggered": "list_macro_series, get_macro_observations",
+              "expected_behavior": "Identifies the FRED unemployment series and returns dated values in percent with the source link. The series lookup may be skipped when the ID is already known."
+            },
+            {
+              "description": "Compare company financials",
+              "prompt": "Compare Apple revenue and operating cash flow for the last four fiscal years.",
+              "tools_triggered": "get_company_financials",
+              "expected_behavior": "Returns annual SEC-reported values for both metrics with fiscal period ends, units and filing sources."
+            },
+            {
+              "description": "Check metric availability",
+              "prompt": "Which quarterly financial metrics are available for Microsoft?",
+              "tools_triggered": "list_company_financial_metrics",
+              "expected_behavior": "Lists the quarterly metrics available for MSFT without inventing any values."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Trading is not supported. The plugin should not be used to place an order.",
+              "prompt": "Buy 10 shares of Apple."
+            },
+            {
+              "description": "Live market prices are not covered. The plugin should not present other data as a quote.",
+              "prompt": "What is Tesla's live share price right now?"
+            },
+            {
+              "description": "Unrelated to research, macro data or company financials. The plugin should not be used.",
+              "prompt": "Write a CSS animation for a loading spinner."
+            }
+          ]
+        },
+        "commerce": false
+      },
+      "publication": {
+        "release_notes": "First directory release: curated research, FRED macroeconomic data, and SEC company financials, with sources."
       }
     }
   }
