@@ -11,10 +11,9 @@
 
 ## Before uploading to OpenAI
 
-Two required values are deliberately absent until they are known:
+`plugin.json` still needs `review.demo_recording_url`, a link reviewers can open.
 
-- `mcp.json`: the server's `extensions["com.openai"].auth` block. The sign-in test decides whether `client.mode` is `cimd` or `dcr`.
-- `plugin.json`: `review.demo_recording_url`, a link reviewers can open.
+`mcp.json` declares Auth0 with `client.mode: "cimd"`. Production sign-in with a client metadata document was confirmed in Codex on 2026-12-22, and Claude Code sign-in also worked. ChatGPT and claude.ai were not tested. OpenAI connects to the server during submission, so a ChatGPT sign-in problem would appear there. If Auth0 rejects ChatGPT's client document, register the exact URL shown on the portal's server page in Auth0. The fallback is `client.mode: "dcr"` with `registrationUrl` set to Auth0's `/oidc/register`.
 
 Reviewer credentials go in the OpenAI dashboard, never in this repository or the archive.
 

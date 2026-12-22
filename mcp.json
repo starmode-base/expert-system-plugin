@@ -3,7 +3,19 @@
   "mcpServers": {
     "expert-system": {
       "type": "streamable-http",
-      "url": "https://expert-system.starmode.dev/api/mcp"
+      "url": "https://expert-system.starmode.dev/api/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://dev-jpxui5jt72ix5l8d.us.auth0.com/authorize",
+            "tokenUrl": "https://dev-jpxui5jt72ix5l8d.us.auth0.com/oauth/token",
+            "client": {
+              "mode": "cimd"
+            }
+          }
+        }
+      }
     }
   }
 }

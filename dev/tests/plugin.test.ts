@@ -8,6 +8,7 @@ const root = resolve(import.meta.dirname, "../..");
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");
 const json = (path: string): unknown => JSON.parse(read(path));
 const endpoint = "https://expert-system.starmode.dev/api/mcp";
+const issuer = "https://dev-jpxui5jt72ix5l8d.us.auth0.com";
 const identity = z.object({
   name: z.literal("expert-system"),
   version: z.literal("2.1.0"),
@@ -163,6 +164,23 @@ describe("distributed plugin contract", () => {
         .object({
           "expert-system": server.extend({
             type: z.literal("streamable-http"),
+            // OpenAI reads its sign-in settings from here at submission.
+            extensions: z
+              .object({
+                "com.openai": z
+                  .object({
+                    auth: z
+                      .object({
+                        type: z.literal("oauth"),
+                        authorizationUrl: z.literal(`${issuer}/authorize`),
+                        tokenUrl: z.literal(`${issuer}/oauth/token`),
+                        client: z.object({ mode: z.literal("cimd") }).strict(),
+                      })
+                      .strict(),
+                  })
+                  .strict(),
+              })
+              .strict(),
           }),
         })
         .strict(),
