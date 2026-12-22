@@ -55,13 +55,16 @@ For a v1 upgrade, uninstall the old plugin, remove its saved plugin API-key conf
 The root `plugin.json` and `mcp.json` follow the [portable Agent Plugins format](https://developers.openai.com/plugins/build/plugins). `.claude-plugin/` and `.codex-plugin/` provide client compatibility; `.agents/plugins/marketplace.json` makes the repository installable as a Codex marketplace. Both clients use the same `skills/`. Skill MCP dependencies follow [OpenAI's skill guidance](https://developers.openai.com/plugins/build/skills). The server repository hosts `public/marketplace.json` as a compatibility copy of this repository’s canonical Claude marketplace. Privacy and terms pages are also hosted by the server.
 
 ```sh
-bun install --frozen-lockfile
-bun run plugin:check
 claude plugin validate .claude-plugin/plugin.json
 claude plugin validate .
 python3 scripts/package-plugin.py /tmp/expert-system-2.0.0.zip
+cd dev
+bun install --frozen-lockfile
+bun run plugin:check
 bun run typecheck && bun run lint && bun run format
 ```
+
+Tests and tooling live in `dev/` because the repository root is the installed plugin: Claude Code installs the dependencies of a root `package.json` with a lockfile on every user's machine.
 
 The archive includes only the plugin manifests, README, release checklist, and skills. It excludes application code, environment files, local config, and dependencies. Installation from GitHub still checks out the repository; never commit credentials. Release, clean-profile validation, routing scenarios, monitoring, and rollback are documented in [the release checklist](documents/plugin-release.md).
 
@@ -69,5 +72,6 @@ The plugin checks run without a server checkout. Before release, additionally ve
 the 11-tool contract, hosted marketplace copy, and policy files against the server:
 
 ```sh
+cd dev
 EXPERT_SYSTEM_SERVER_ROOT=/absolute/path/to/expert-system bun run plugin:check
 ```

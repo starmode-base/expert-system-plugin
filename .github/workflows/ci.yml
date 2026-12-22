@@ -33,20 +33,20 @@ jobs:
           bun-version: latest
 
       - run: bun install --frozen-lockfile
-        working-directory: expert-system-plugin
+        working-directory: expert-system-plugin/dev
 
       - run: bun run typecheck
-        working-directory: expert-system-plugin
+        working-directory: expert-system-plugin/dev
 
       - run: bun run lint
-        working-directory: expert-system-plugin
+        working-directory: expert-system-plugin/dev
 
       - run: bun run format:check
-        working-directory: expert-system-plugin
+        working-directory: expert-system-plugin/dev
 
       # Without EXPERT_SYSTEM_SERVER_ROOT the cross-repository test is silently
       # skipped, so a green run here would not prove synchronization.
       - run: bun run plugin:check
-        working-directory: expert-system-plugin
+        working-directory: expert-system-plugin/dev
         env:
           EXPERT_SYSTEM_SERVER_ROOT: ${{ github.workspace }}/expert-system
